@@ -1,76 +1,256 @@
 ﻿@model IEnumerable<Product>
 
 @{
-    ViewData["Title"] = "All Products";
+    ViewData["Title"] = "Our Products";
 }
 
+<style>
+    /* Products Page */
+    .products-title {
+        color: #49372b;
+        font-size: 2.3rem;
+        font-weight: 700;
+    }
 
-<form method="get" class="d-flex justify-content-center mb-4 gap-2" asp-action="Index">
-    <input type="text"
-           name="search"
-           class="form-control"
-           placeholder="Search products..."
-           value="@Context.Request.Query["search"]"
-           style="max-width: 350px;" />
-    <select name="category" class="form-select">
-        <option value="">All Categories</option>
+    .products-subtitle {
+        color: #8a7869;
+        margin-top: 10px;
+    }
 
-        @foreach (var category in ViewBag.Categories)
-        {
-            <option value="@category" selected="@(Context.Request.Query["category"] == category)">@category</option>
+    /* Search */
+    .search-box {
+        background-color: #faf7f3;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid #eee5dc;
+    }
+
+    .search-input,
+    .category-select {
+        max-width: 280px;
+        min-height: 45px;
+        border: 1px solid #dfd2c5;
+        border-radius: 8px;
+    }
+
+        .search-input:focus,
+        .category-select:focus {
+            border-color: #76543e;
+            box-shadow: 0 0 0 0.2rem rgba(118, 84, 62, 0.12);
         }
-    </select>
-    <button type="submit" class="btn btn-primary px-4"  >
-        Search
-    </button>
-</form>
-@if (!Model.Any())
-{
-    <p class="text-center text-muted">No products found</p>
-}
-else
-{
-    <div class="container mt-5">
-        <h2 class="text-center mb-4">Products</h2>
 
-        <div class="row">
+    .shop-search-btn {
+        background-color: #76543e;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 25px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+    }
+
+        .shop-search-btn:hover {
+            background-color: #5d402e;
+            color: white;
+        }
+
+    /* Product Cards */
+    .product-card {
+        background-color: #ffffff;
+        border: 1px solid #eee5dc;
+        border-radius: 14px;
+        overflow: hidden;
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(73, 55, 43, 0.10);
+        }
+
+    .product-card-body {
+        padding: 25px;
+        flex-grow: 1;
+    }
+
+    .product-category {
+        display: inline-block;
+        background-color: #f3ebe3;
+        color: #76543e;
+        padding: 6px 13px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .product-name {
+        color: #49372b;
+        font-weight: 700;
+    }
+
+    .product-id {
+        color: #a09185;
+        font-size: 0.9rem;
+    }
+
+    .product-price {
+        color: #76543e;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-top: 25px;
+    }
+
+        .product-price span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+    .product-card-footer {
+        padding: 15px 25px;
+        background-color: #faf7f3;
+        border-top: 1px solid #eee5dc;
+    }
+
+    .details-btn {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #76543e;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .details-btn:hover {
+            color: #49372b;
+        }
+
+    /* Empty State */
+    .empty-products {
+        background-color: #faf7f3;
+        border-radius: 15px;
+        color: #76543e;
+    }
+
+        .empty-products p {
+            color: #8a7869;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .products-title {
+            font-size: 1.8rem;
+        }
+
+        .search-input,
+        .category-select {
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .shop-search-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="products-title">Our Furniture Collection</h1>
+        <p class="products-subtitle">
+            Discover furniture that makes every space special.
+        </p>
+    </div>
+
+    <!-- Search and Filter -->
+    <form method="get" asp-action="Index"
+          class="search-box d-flex flex-wrap justify-content-center gap-2 mb-5">
+
+        <input type="text"
+               name="search"
+               class="form-control search-input"
+               placeholder="Search products..."
+               value="@Context.Request.Query["search"]" />
+
+        <select name="category" class="form-select category-select">
+            <option value="">All Categories</option>
+
+            @foreach (var category in ViewBag.Categories)
+            {
+                <option value="@category"
+                        selected="@(Context.Request.Query["category"] == category)">
+                    @category
+                </option>
+            }
+        </select>
+
+        <button type="submit" class="shop-search-btn">
+            Search
+        </button>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-products text-center py-5">
+            <div class="fs-1 mb-3">🛋️</div>
+            <h4>No Products Found</h4>
+            <p>Try searching with a different name or category.</p>
+
+            <a asp-action="Index" class="shop-search-btn">
+                View All Products
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
             @foreach (var p in Model)
             {
-                <div class="col-md-4 mb-4">
-                    <div class="card shadow-sm h-100">
+                <div class="col-md-6 col-lg-4">
+                    <div class="product-card h-100">
 
-                        <div class="card-body">
-                            <h5 class="card-title">@p.Name</h5>
+                        <div class="product-card-body">
 
-                            <hr />
-
-                            <p class="card-text">
-                                <strong>ID:</strong> @p.Id
-                            </p>
-
-                            <p class="card-text">
-                                <strong>Price:</strong> @p.Price.ToString("N0") EGP
-                            </p>
-
-                            <span class="badge bg-primary">
+                            <span class="product-category">
                                 @p.Category
                             </span>
+
+                            <h4 class="product-name mt-3">
+                                @p.Name
+                            </h4>
+
+                            <p class="product-id">
+                                Product #@p.Id
+                            </p>
+
+                            <div class="product-price">
+                                @p.Price.ToString("N0") <span>EGP</span>
+                            </div>
+
                         </div>
 
-                        <div class="card-footer bg-white">
+                        <div class="product-card-footer">
                             <a asp-controller="Products"
                                asp-action="Details"
                                asp-route-id="@p.Id"
-                               class="btn btn-outline-primary btn-sm w-100">
+                               class="details-btn">
                                 View Details
+                                <span>→</span>
                             </a>
                         </div>
 
                     </div>
                 </div>
             }
+
         </div>
-    </div>
-}
-
-
+    }
+</div>
