@@ -1,0 +1,76 @@
+﻿@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = "All Products";
+}
+
+
+<form method="get" class="d-flex justify-content-center mb-4 gap-2" asp-action="Index">
+    <input type="text"
+           name="search"
+           class="form-control"
+           placeholder="Search products..."
+           value="@Context.Request.Query["search"]"
+           style="max-width: 350px;" />
+    <select name="category" class="form-select">
+        <option value="">All Categories</option>
+
+        @foreach (var category in ViewBag.Categories)
+        {
+            <option value="@category" selected="@(Context.Request.Query["category"] == category)">@category</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary px-4"  >
+        Search
+    </button>
+</form>
+@if (!Model.Any())
+{
+    <p class="text-center text-muted">No products found</p>
+}
+else
+{
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">Products</h2>
+
+        <div class="row">
+            @foreach (var p in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+                            <h5 class="card-title">@p.Name</h5>
+
+                            <hr />
+
+                            <p class="card-text">
+                                <strong>ID:</strong> @p.Id
+                            </p>
+
+                            <p class="card-text">
+                                <strong>Price:</strong> @p.Price.ToString("N0") EGP
+                            </p>
+
+                            <span class="badge bg-primary">
+                                @p.Category
+                            </span>
+                        </div>
+
+                        <div class="card-footer bg-white">
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@p.Id"
+                               class="btn btn-outline-primary btn-sm w-100">
+                                View Details
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+
